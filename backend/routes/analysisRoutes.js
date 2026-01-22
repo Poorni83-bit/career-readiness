@@ -4,31 +4,40 @@ const router = express.Router();
 
 const upload = multer({ dest: "uploads/" });
 
-router.post(
-  "/analyze",
-  upload.single("resume"),
-  async (req, res) => {
-    try {
-      const resumeFile = req.file;
-      const jobDescription = req.body.jobDescription;
+router.post("/analyze", upload.single("resume"), (req, res) => {
+  const jobDescription = req.body.jobDescription.toLowerCase();
 
-      if (!resumeFile || !jobDescription) {
-        return res.status(400).json({ message: "Missing inputs" });
-      }
+  const skills = [
+    "react",
+    "javascript",
+    "html",
+    "css",
+    "node",
+    "mongodb",
+    "sql",
+    "next",
+    "angular",
+    "rest api"
+  ];
 
-      // TEMP: dummy skills (later RAG agent here)
-      const matchedSkills = ["JavaScript", "React"];
-      const missingSkills = ["Node.js", "MongoDB"];
+  // MOCK resume skills (later AI / PDF extract)
+  const resumeSkills = ["react", "javascript", "html", "css"];
 
-      res.json({
-        matchedSkills,
-        missingSkills,
-        message: "Skill analysis success",
-      });
-    } catch (err) {
-      res.status(500).json({ message: "Analysis failed" });
-    }
-  }
-);
+  const matchedSkills = skills.filter(
+    (skill) =>
+      resumeSkills.includes(skill) && jobDescription.includes(skill)
+  );
+
+  const missingSkills = skills.filter(
+    (skill) =>
+      jobDescription.includes(skill) && !resumeSkills.includes(skill)
+  );
+
+  res.json({
+    matchedSkills,
+    missingSkills
+  });
+});
 
 module.exports = router;
+
